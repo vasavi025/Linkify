@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Django URL Shortener{% endblock %}
+
+{% block content %}
+<h2 class="fw-bold mb-1">Welcome, {{ user.username }} <i class="bi bi-emoji-smile"></i></h2>
+<p class="text-muted mb-4">Here's an overview of your shortened links.</p>
+
+<!-- Stat cards -->
+<div class="row g-4 mb-4">
+    <div class="col-md-6">
+        <div class="card stat-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <p class="mb-1 text-white-50">Total URLs</p>
+                    <div class="stat-number">{{ total_urls }}</div>
+                </div>
+                <i class="bi bi-link-45deg fs-1"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card stat-card alt p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <p class="mb-1 text-white-50">Total Clicks</p>
+                    <div class="stat-number">{{ total_clicks }}</div>
+                </div>
+                <i class="bi bi-cursor-fill fs-1"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Create URL form -->
+<div class="card shadow-sm mb-4">
+    <div class="card-body p-4">
+        <h5 class="fw-bold mb-3"><i class="bi bi-plus-circle"></i> Create a new short URL</h5>
+        <form method="post" action="{% url 'create_url' %}" class="row g-2 align-items-start">
+            {% csrf_token %}
+            <div class="col-md-9">
+                {{ form.original_url }}
+                {% for error in form.original_url.errors %}
+                    <div class="text-danger small mt-1">{{ error }}</div>
+                {% endfor %}
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-magic"></i> Generate
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- URLs table -->
+<div class="card table-urls shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Original URL</th>
+                        <th>Short URL</th>
+                        <th>Clicks</th>
+                        <th>Created</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for url in urls %}
+                        <tr>
+                            <td class="text-truncate" style="max-width: 280px;">
+                                <a href="{{ url.original_url }}" target="_blank" rel="noopener noreferrer" title="{{ url.original_url }}">
+                                    {{ url.original_url }}
+                                </a>
+                            </td>
+                            <td>
+                                <span class="short-url-badge" id="short-url-{{ url.pk }}">{{ site_base_url }}/{{ url.short_code }}</span>
+                            </td>
+                            <td><span class="badge bg-secondary">{{ url.clicks }}</span></td>
+                            <td>{{ url.created_at|date:"M d, Y" }}</td>
+                            <td class="text-end">
+                                <button
+                                    type="button"
+                                    class="btn btn-sm btn-outline-primary copy-btn"
+                                    data-copy-target="short-url-{{ url.pk }}"
+                                    title="Copy short URL">
+                                    <i class="bi bi-clipboard"></i> Copy
+                                </button>
+                                <form action="{% url 'delete_url' url.pk %}" method="post" class="d-inline"
+                                      onsubmit="return confirm('Delete this short URL? This cannot be undone.');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                        <i class="bi bi-trash"></i> Delete
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-4">
+                                You haven't created any short URLs yet.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
